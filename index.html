@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parking App</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="phone-shell">
+      <div class="phone-screen" id="app-screen">
+        <div class="status-bar" aria-label="iPhone status bar">
+          <span class="status-time" id="status-time">10:09</span>
+          <div class="status-icons">
+            <div class="signal-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="battery-wrap">
+              <span class="battery-percent">100%</span>
+              <div class="battery-icon" aria-hidden="true"><span class="battery-level"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dynamic-island" aria-hidden="true"></div>
+
+        <section class="app-view splash-view is-active" id="opening-view">
+          <img class="opening-logo" src="https://www.figma.com/api/mcp/asset/64dba86b-25ab-4331-add3-ea8852f81bd7" alt="Park Pal logo" />
+          <div class="opening-text-group">
+            <h1 class="opening-title">Park Pal Foundation</h1>
+            <p class="opening-tagline">Safer walks. Stronger community.</p>
+          </div>
+        </section>
+
+        <section class="app-view onboarding-view" id="onboarding-view">
+          <div class="onboarding-track" id="onboarding-track">
+            <article class="onboarding-slide">
+              <div class="onboarding-illustration onboarding-illustration-1">
+                <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/274ad1a3-836d-4591-af2d-a5b4c79a2c8e" alt="" />
+              </div>
+              <button class="onboarding-1-icon-btn onboarding-center-icon" id="onboarding-1-next-trigger" type="button" aria-label="Next onboarding slide">
+                <img class="onboarding-1-icon-img" src="https://www.figma.com/api/mcp/asset/17956b08-be04-4eca-8bca-68a5e38f2d65" alt="" />
+              </button>
+              <h2>Save your spot</h2>
+              <p>So you always know where your car is.</p>
+            </article>
+
+            <article class="onboarding-slide">
+              <div class="onboarding-illustration onboarding-illustration-2">
+                <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/c1cfde37-f134-4796-8c75-57365fea4b73" alt="" />
+              </div>
+              <img class="onboarding-icon-main onboarding-center-icon onboarding-icon-2" id="onboarding-2-next-trigger" src="https://www.figma.com/api/mcp/asset/6ddbb757-ebe0-4f48-9dae-96ad2254eae4" alt="" />
+              <h2>Find your way back</h2>
+              <p>Step-by-step directions back to your car</p>
+            </article>
+
+            <article class="onboarding-slide">
+              <div class="onboarding-illustration onboarding-illustration-3">
+                <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/cd843326-8f13-4db4-b589-881dacf56147" alt="" />
+              </div>
+              <img class="onboarding-icon-main onboarding-center-icon onboarding-icon-3" src="https://www.figma.com/api/mcp/asset/11753390-85e7-4ba3-9264-82208bfc7782" alt="" />
+              <h2>Never walk alone</h2>
+              <p>A trusted companion will meet you and walk you to your car</p>
+              <button class="primary-btn onboarding-continue" id="onboarding-continue" type="button">CONTINUE</button>
+            </article>
+          </div>
+          <div class="onboarding-dots"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span></div>
+        </section>
+
+        <section class="app-view allow-view allow-view-1" id="allow-location-1-view">
+          <h2>Allow your location</h2>
+          <p>We use your location to save your parking spot and guide you back safely, wherever you are.</p>
+          <div class="allow-center">
+            <img class="allow-ring-outer allow-ring-pulse allow-ring-pulse-outer" src="https://www.figma.com/api/mcp/asset/cab1fdd1-c6fd-4a46-a281-bca8ddafdcb8" alt="" />
+            <img class="allow-ring-inner allow-ring-pulse allow-ring-pulse-inner" src="https://www.figma.com/api/mcp/asset/373edc3e-aa01-47fa-b0f2-5f4ba9bd21ea" alt="" />
+            <img class="allow-pin-core" src="https://www.figma.com/api/mcp/asset/deb6e4ae-a366-4245-9127-09606fe64ee1" alt="" />
+          </div>
+          <button class="primary-btn" id="allow-location-btn">ALLOW LOCATION</button>
+          <button class="secondary-btn" id="allow-later-btn">MAYBE LATER</button>
+        </section>
+
+        <section class="app-view allow-view allow-view-2" id="allow-location-2-view">
+          <h2>Allow your location</h2>
+          <p>We use your location to save your parking spot and guide you back safely, wherever you are.</p>
+          <div class="location-beacon allow-center allow-center-small">
+            <span class="location-beacon__ring location-beacon__ring--inner"></span>
+            <span class="location-beacon__ring location-beacon__ring--mid"></span>
+            <span class="location-beacon__ring location-beacon__ring--outer"></span>
+            <img class="location-beacon__center" src="https://www.figma.com/api/mcp/asset/d7258f9c-0080-4d73-9325-d478490fccc4" alt="" />
+          </div>
+          <button class="primary-btn">ALLOW LOCATION</button>
+          <button class="secondary-btn">MAYBE LATER</button>
+          <div class="permission-overlay">
+            <div class="permission-modal">
+              <h3>Allow "ParkPal" to access your location?</h3>
+              <button class="permission-option" data-next="swipe-begin-view">Allow While Using App</button>
+              <button class="permission-option" data-next="swipe-begin-view">Allow Once</button>
+              <button class="permission-option" data-next="swipe-begin-view">Don't Allow</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="app-view swipe-view" id="swipe-begin-view">
+          <h2>Swipe up to begin.</h2>
+          <button class="swipe-paddle" id="swipe-paddle-btn" type="button" aria-label="Swipe up to begin"><span>&uarr;</span></button>
+          <img class="swipe-car" src="https://www.figma.com/api/mcp/asset/fb735e93-6ac3-43c3-92f9-dea0afb2acb9" alt="" />
+        </section>
+
+        <section class="app-view start-view" id="start-parking-view">
+          <h2>Welcome back, Gracie.</h2>
+          <p>Ready to park?</p>
+          <img class="map-card" src="https://www.figma.com/api/mcp/asset/a1fb8ce0-4889-4639-94b3-a425e8d876b7" alt="Map preview" />
+          <button class="primary-btn" id="start-parking-btn">Start parking</button>
+        </section>
+
+        <section class="app-view timer-view" id="parking-timer-view">
+          <h2>Parking Session</h2>
+          <div class="timer-readout" id="parking-timer-readout">00:00:00</div>
+          <div class="note-card">
+            <textarea id="parking-note-input" maxlength="200" placeholder="Add Parking Note Here.."></textarea>
+            <span id="parking-note-count">0/200</span>
+          </div>
+          <img class="map-card map-card-large" src="https://www.figma.com/api/mcp/asset/ebe351ca-4887-4204-857e-47693a0d12c8" alt="Parking map" />
+          <button class="primary-btn" id="timer-done-btn">Done, walk me back to my car.</button>
+        </section>
+
+        <section class="app-view help-view" id="call-help-view">
+          <h2>Do you feel unsafe?</h2>
+          <p>Tap the button three consecutive times to call a trusted volunteer.</p>
+          <button class="location-beacon location-beacon--red help-core" id="help-core-btn" type="button" aria-label="Call for help">
+            <span class="location-beacon__ring location-beacon__ring--inner"></span>
+            <span class="location-beacon__ring location-beacon__ring--mid"></span>
+            <span class="location-beacon__ring location-beacon__ring--outer"></span>
+            <img class="location-beacon__center" src="https://www.figma.com/api/mcp/asset/eae2b883-9dc7-49bd-8257-34d347d037c4" alt="" />
+          </button>
+          <img class="map-card map-card-large" src="https://www.figma.com/api/mcp/asset/6e9587d2-1680-4a7a-9f94-ca021cdb6057" alt="Map" />
+          <button class="ghost-link" id="cancel-help-btn" type="button">Cancel Request.</button>
+        </section>
+
+        <section class="app-view loading-view" id="loading-view">
+          <img class="loading-hero" src="https://www.figma.com/api/mcp/asset/b862dd0d-59ba-4121-b2ef-6a8ba4c6e860" alt="" />
+          <h2>Someone is walking to you now.</h2>
+          <p>A trusted volunteer is on the way to walk you back safely. You're not alone.</p>
+          <button class="light-btn" id="loading-next-btn">
+            <span class="light-btn__icon" aria-hidden="true"></span>
+            <span class="light-btn__label">See responders on map</span>
+            <span class="light-btn__arrow" aria-hidden="true"></span>
+          </button>
+          <button class="ghost-link white" id="loading-cancel-btn" type="button">Cancel Request</button>
+        </section>
+
+        <section class="app-view walking-view" id="walking-view">
+          <h2>A trusted volunteer is walking your way.</h2>
+          <p>Parker Willis is coming to escort you back to your car safely.</p>
+          <img class="map-card map-card-large" src="https://www.figma.com/api/mcp/asset/b975cf56-5c48-4804-9d52-a0226be09e99" alt="Responder map" />
+          <div class="location-beacon location-beacon--blue map-live-dot" aria-hidden="true">
+            <span class="location-beacon__ring location-beacon__ring--inner"></span>
+            <span class="location-beacon__ring location-beacon__ring--mid"></span>
+            <span class="location-beacon__ring location-beacon__ring--outer"></span>
+            <span class="location-beacon__center"></span>
+          </div>
+          <div class="volunteer-card">
+            <img src="https://www.figma.com/api/mcp/asset/e1812f10-b92e-4646-b932-e6e8f6d3b2ee" alt="" />
+            <div>
+              <strong>Parker Willis</strong>
+              <span>Volunteer</span>
+              <span>Walking to you (2 min away)</span>
+            </div>
+            <div class="volunteer-actions">
+              <button id="walk-cancel-btn" type="button">Cancel</button>
+              <button id="walk-safe-btn" type="button">Call</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="app-view safe-view" id="made-safe-view">
+          <img src="https://www.figma.com/api/mcp/asset/13bde160-8ed0-42f0-9aae-cf8f20247810" alt="Made it safely summary" />
+          <button class="primary-btn restart-btn" id="restart-flow-btn">Back to start</button>
+        </section>
+      </div>
+    </div>
+    <script src="./script.js"></script>
+  </body>
+</html>
