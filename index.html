@@ -97,6 +97,23 @@
           </div>
         </section>
 
+        <section class="app-view location-required-view" id="location-required-view">
+          <div class="location-required-hero" aria-hidden="true">
+            <span class="location-required-ring location-required-ring-outer"></span>
+            <span class="location-required-ring location-required-ring-mid"></span>
+            <span class="location-required-ring location-required-ring-inner"></span>
+            <img class="location-required-pin" src="https://www.figma.com/api/mcp/asset/deb6e4ae-a366-4245-9127-09606fe64ee1" alt="" />
+          </div>
+          <h2>Location Access<br />Required</h2>
+          <p>Park Pal uses your live location to save your parking spot, guide you back safely, and activate safety features while walking to your car.</p>
+          <p class="location-required-subtext">Please allow location access to continue.</p>
+          <button class="primary-btn location-required-btn" id="location-required-allow-btn" type="button">
+            <span aria-hidden="true">&#10148;</span>
+            <span>ALLOW LOCATION</span>
+          </button>
+          <button class="location-required-not-now" id="location-required-not-now-btn" type="button">NOT NOW</button>
+        </section>
+
         <section class="app-view swipe-view" id="swipe-begin-view">
           <h2>Swipe up to begin.</h2>
           <button class="swipe-paddle" id="swipe-paddle-btn" type="button" aria-label="Swipe up to begin"><span>&uarr;</span></button>
@@ -106,7 +123,7 @@
         <section class="app-view start-view" id="start-parking-view">
           <h2>Welcome back, Gracie.</h2>
           <p>Ready to park?</p>
-          <img class="map-card" src="https://www.figma.com/api/mcp/asset/a1fb8ce0-4889-4639-94b3-a425e8d876b7" alt="Map preview" />
+          <div class="map-card map-canvas" id="map-start" aria-label="Interactive map"></div>
           <button class="primary-btn" id="start-parking-btn">Start parking</button>
         </section>
 
@@ -117,20 +134,24 @@
             <textarea id="parking-note-input" maxlength="200" placeholder="Add Parking Note Here.."></textarea>
             <span id="parking-note-count">0/200</span>
           </div>
-          <img class="map-card map-card-large" src="https://www.figma.com/api/mcp/asset/ebe351ca-4887-4204-857e-47693a0d12c8" alt="Parking map" />
+          <div class="map-card map-card-large map-canvas" id="map-timer" aria-label="Interactive parking map"></div>
           <button class="primary-btn" id="timer-done-btn">Done, walk me back to my car.</button>
         </section>
 
         <section class="app-view help-view" id="call-help-view">
           <h2>Do you feel unsafe?</h2>
-          <p>Tap the button three consecutive times to call a trusted volunteer.</p>
+          <p>Tap the button three consecutive<br />times to call a trusted volunteer.</p>
           <button class="location-beacon location-beacon--red help-core" id="help-core-btn" type="button" aria-label="Call for help">
             <span class="location-beacon__ring location-beacon__ring--inner"></span>
             <span class="location-beacon__ring location-beacon__ring--mid"></span>
             <span class="location-beacon__ring location-beacon__ring--outer"></span>
             <img class="location-beacon__center" src="https://www.figma.com/api/mcp/asset/eae2b883-9dc7-49bd-8257-34d347d037c4" alt="" />
           </button>
-          <img class="map-card map-card-large" src="https://www.figma.com/api/mcp/asset/6e9587d2-1680-4a7a-9f94-ca021cdb6057" alt="Map" />
+          <div class="help-note-preview is-hidden" id="help-note-preview" aria-live="polite">
+            <strong>Parking Note:</strong>
+            <span id="help-note-preview-text"></span>
+          </div>
+          <div class="map-card map-card-large map-canvas" id="map-help" aria-label="Interactive map"></div>
           <button class="ghost-link" id="cancel-help-btn" type="button">Cancel Request.</button>
         </section>
 
@@ -149,12 +170,16 @@
         <section class="app-view walking-view" id="walking-view">
           <h2>A trusted volunteer is walking your way.</h2>
           <p>Parker Willis is coming to escort you back to your car safely.</p>
-          <img class="map-card map-card-large" src="https://www.figma.com/api/mcp/asset/b975cf56-5c48-4804-9d52-a0226be09e99" alt="Responder map" />
-          <div class="location-beacon location-beacon--blue map-live-dot" aria-hidden="true">
+          <div class="map-card map-card-large map-canvas" id="map-walking" aria-label="Interactive responder map"></div>
+          <div class="map-car-marker" aria-hidden="true"><span class="map-car-glyph"></span></div>
+          <div class="location-beacon map-user-dot" aria-hidden="true">
             <span class="location-beacon__ring location-beacon__ring--inner"></span>
             <span class="location-beacon__ring location-beacon__ring--mid"></span>
             <span class="location-beacon__ring location-beacon__ring--outer"></span>
             <span class="location-beacon__center"></span>
+          </div>
+          <div class="map-volunteer-dot" aria-hidden="true">
+            <img src="https://www.figma.com/api/mcp/asset/e1812f10-b92e-4646-b932-e6e8f6d3b2ee" alt="" />
           </div>
           <div class="volunteer-card">
             <img src="https://www.figma.com/api/mcp/asset/e1812f10-b92e-4646-b932-e6e8f6d3b2ee" alt="" />
@@ -164,8 +189,8 @@
               <span>Walking to you (2 min away)</span>
             </div>
             <div class="volunteer-actions">
+              <button id="walk-safe-btn" type="button"><span class="call-btn-icon" aria-hidden="true"></span>Call</button>
               <button id="walk-cancel-btn" type="button">Cancel</button>
-              <button id="walk-safe-btn" type="button">Call</button>
             </div>
           </div>
         </section>
@@ -174,8 +199,19 @@
           <img src="https://www.figma.com/api/mcp/asset/13bde160-8ed0-42f0-9aae-cf8f20247810" alt="Made it safely summary" />
           <button class="primary-btn restart-btn" id="restart-flow-btn">Back to start</button>
         </section>
+
+        <section class="app-view cancel-confirm-view" id="cancel-confirm-view">
+          <h2>Are you sure you want to cancel?</h2>
+          <p>Your request will be cancelled in</p>
+          <div class="cancel-countdown" id="cancel-countdown-value" data-count="3"><span>3</span></div>
+          <div class="cancel-confirm-actions">
+            <button class="primary-btn cancel-now-btn" id="cancel-now-btn" type="button">Cancel Request</button>
+            <button class="secondary-btn cancel-go-back-btn" id="cancel-go-back-btn" type="button">Go Back</button>
+          </div>
+        </section>
       </div>
     </div>
+    <script src="https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js"></script>
     <script src="./script.js"></script>
   </body>
 </html>
