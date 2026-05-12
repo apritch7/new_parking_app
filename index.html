@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Parking App</title>
     <link rel="stylesheet" href="./style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
   </head>
   <body>
     <div class="phone-shell">
@@ -32,36 +38,114 @@
         <section class="app-view onboarding-view" id="onboarding-view">
           <div class="onboarding-track" id="onboarding-track">
             <article class="onboarding-slide">
-              <div class="onboarding-illustration onboarding-illustration-1">
-                <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/274ad1a3-836d-4591-af2d-a5b4c79a2c8e" alt="" />
+              <div class="slide-visual">
+                <div class="onboarding-illustration onboarding-illustration-1">
+                  <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/274ad1a3-836d-4591-af2d-a5b4c79a2c8e" alt="" />
+                </div>
               </div>
-              <button class="onboarding-1-icon-btn onboarding-center-icon" id="onboarding-1-next-trigger" type="button" aria-label="Next onboarding slide">
-                <img class="onboarding-1-icon-img" src="https://www.figma.com/api/mcp/asset/17956b08-be04-4eca-8bca-68a5e38f2d65" alt="" />
-              </button>
-              <h2>Save your spot</h2>
-              <p>So you always know where your car is.</p>
+              <div class="bottom-content">
+                <button type="button" class="onboarding-icon-button" id="onboarding-1-next-trigger" aria-label="Next">
+                  <svg
+                    class="onboarding-icon-button__svg onboarding-icon-button__svg--pin"
+                    viewBox="0 0 40 48"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <g
+                      class="onboarding-icon-symbol"
+                      fill="none"
+                      stroke="#ffffff"
+                      stroke-width="2.85"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M20 5.8c-6.65 0-12 5.25-12 11.75 0 7.35 9.1 17.2 12 20.45 2.9-3.25 12-13.1 12-20.45 0-6.5-5.35-11.75-12-11.75z" />
+                      <circle cx="20" cy="17.5" r="4.15" />
+                    </g>
+                  </svg>
+                </button>
+                <h2>Save your spot</h2>
+                <p>So you always know where your car is.</p>
+                <div class="onboarding-dots"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span></div>
+              </div>
             </article>
 
             <article class="onboarding-slide">
-              <div class="onboarding-illustration onboarding-illustration-2">
-                <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/c1cfde37-f134-4796-8c75-57365fea4b73" alt="" />
+              <div class="slide-visual">
+                <div class="onboarding-illustration onboarding-illustration-2">
+                  <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/c1cfde37-f134-4796-8c75-57365fea4b73" alt="" />
+                </div>
               </div>
-              <img class="onboarding-icon-main onboarding-center-icon onboarding-icon-2" id="onboarding-2-next-trigger" src="https://www.figma.com/api/mcp/asset/6ddbb757-ebe0-4f48-9dae-96ad2254eae4" alt="" />
-              <h2>Find your way back</h2>
-              <p>Step-by-step directions back to your car</p>
+              <div class="bottom-content">
+                <button type="button" class="onboarding-icon-button" id="onboarding-2-next-trigger" aria-label="Next">
+                  <svg
+                    class="onboarding-icon-button__svg onboarding-icon-button__svg--feet"
+                    viewBox="0 0 44 44"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <g class="onboarding-icon-symbol" fill="#ffffff">
+                      <!-- Left print: forefoot + heel, gap shows coral -->
+                      <g transform="translate(2 9) rotate(-26 13 14)">
+                        <ellipse cx="13" cy="9.5" rx="7.6" ry="10.2" />
+                        <rect x="5.8" y="21" width="14.4" height="8.2" rx="4.1" />
+                      </g>
+                      <!-- Right print: higher, mirrored lean -->
+                      <g transform="translate(20 4) rotate(24 12 14)">
+                        <ellipse cx="12" cy="9.5" rx="7.6" ry="10.2" />
+                        <rect x="4.8" y="21" width="14.4" height="8.2" rx="4.1" />
+                      </g>
+                    </g>
+                  </svg>
+                </button>
+                <h2>Find your way back</h2>
+                <p>Step-by-step directions back to your car</p>
+                <div class="onboarding-dots"><span class="dot"></span><span class="dot is-active"></span><span class="dot"></span></div>
+              </div>
             </article>
 
             <article class="onboarding-slide">
-              <div class="onboarding-illustration onboarding-illustration-3">
-                <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/cd843326-8f13-4db4-b589-881dacf56147" alt="" />
+              <div class="slide-visual">
+                <div class="onboarding-illustration onboarding-illustration-3">
+                  <img class="onboarding-art" src="https://www.figma.com/api/mcp/asset/cd843326-8f13-4db4-b589-881dacf56147" alt="" />
+                </div>
               </div>
-              <img class="onboarding-icon-main onboarding-center-icon onboarding-icon-3" src="https://www.figma.com/api/mcp/asset/11753390-85e7-4ba3-9264-82208bfc7782" alt="" />
-              <h2>Never walk alone</h2>
-              <p>A trusted companion will meet you and walk you to your car</p>
-              <button class="primary-btn onboarding-continue" id="onboarding-continue" type="button">CONTINUE</button>
+              <div class="bottom-content">
+                <div class="onboarding-icon-button onboarding-icon-button--static" role="img" aria-label="Hearts">
+                  <svg
+                    class="onboarding-icon-button__svg onboarding-icon-button__svg--hearts"
+                    viewBox="0 0 56 42"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <mask id="onb-heart-lobe-cutout" maskUnits="userSpaceOnUse">
+                        <rect width="56" height="42" fill="white" />
+                        <circle cx="39.5" cy="20.5" r="7.4" fill="black" />
+                      </mask>
+                    </defs>
+                    <g class="onboarding-icon-symbol" fill="#ffffff">
+                      <path
+                        mask="url(#onb-heart-lobe-cutout)"
+                        transform="rotate(10 28 18.5)"
+                        d="M28 38.5L9.5 15.5C3.5 8.5 6 3 12.5 3c4.2 0 8 2.6 10.5 6.8C25.5 5.6 29.3 3 33.5 3 40 3 42.5 8.5 36.5 15.5L28 38.5z"
+                      />
+                      <path
+                        transform="translate(25.5 8.5) rotate(12 11 10.5) scale(0.5)"
+                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                      />
+                    </g>
+                  </svg>
+                </div>
+                <h2>Never walk alone</h2>
+                <p>A trusted companion will meet you and walk you to your car</p>
+                <button class="primary-btn onboarding-continue" id="onboarding-continue" type="button">CONTINUE</button>
+              </div>
             </article>
           </div>
-          <div class="onboarding-dots"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span></div>
         </section>
 
         <section class="app-view allow-view allow-view-1" id="allow-location-1-view">
@@ -122,7 +206,6 @@
 
         <section class="app-view start-view" id="start-parking-view">
           <h2>Welcome back, Gracie.</h2>
-          <p>Ready to park?</p>
           <div class="map-card map-canvas" id="map-start" aria-label="Interactive map"></div>
           <button class="primary-btn" id="start-parking-btn">Start parking</button>
         </section>
@@ -138,37 +221,57 @@
           <button class="primary-btn" id="timer-done-btn">Done, walk me back to my car.</button>
         </section>
 
-        <section class="app-view help-view" id="call-help-view">
-          <h2>Do you feel unsafe?</h2>
-          <p>Tap the button three consecutive<br />times to call a trusted volunteer.</p>
-          <button class="location-beacon location-beacon--red help-core" id="help-core-btn" type="button" aria-label="Call for help">
-            <span class="location-beacon__ring location-beacon__ring--inner"></span>
-            <span class="location-beacon__ring location-beacon__ring--mid"></span>
-            <span class="location-beacon__ring location-beacon__ring--outer"></span>
-            <img class="location-beacon__center" src="https://www.figma.com/api/mcp/asset/eae2b883-9dc7-49bd-8257-34d347d037c4" alt="" />
-          </button>
-          <div class="help-note-preview is-hidden" id="help-note-preview" aria-live="polite">
-            <strong>Parking Note:</strong>
-            <span id="help-note-preview-text"></span>
+        <section class="app-view help-view call-help-screen" id="call-help-view">
+          <div class="call-help-card">
+            <h2 class="call-help-title">Do you feel unsafe?</h2>
+            <button class="location-beacon location-beacon--red help-core emergency-button" id="help-core-btn" type="button" aria-label="Call for help">
+              <span class="location-beacon__ring location-beacon__ring--inner"></span>
+              <span class="location-beacon__ring location-beacon__ring--mid"></span>
+              <span class="location-beacon__ring location-beacon__ring--outer"></span>
+              <img class="location-beacon__center" src="https://www.figma.com/api/mcp/asset/eae2b883-9dc7-49bd-8257-34d347d037c4" alt="" />
+            </button>
+            <p class="call-help-instructions">Tap the button three consecutive<br />times to call a trusted volunteer.</p>
+            <div class="call-help-map-wrap">
+              <div class="call-help-map-canvas map-canvas" id="map-help" aria-label="Interactive map"></div>
+              <div class="help-note-preview help-note-map-overlay" id="help-note-preview" aria-live="polite">
+                <span class="help-note-preview-label">Your parking note</span>
+                <p class="help-note-preview-text" id="help-note-preview-text"></p>
+              </div>
+            </div>
+            <button class="primary-btn help-safe-btn safe-button" id="help-safe-btn" type="button">I made it back to my car safely.</button>
           </div>
-          <div class="map-card map-card-large map-canvas" id="map-help" aria-label="Interactive map"></div>
-          <button class="ghost-link" id="cancel-help-btn" type="button">Cancel Request.</button>
         </section>
 
-        <section class="app-view loading-view" id="loading-view">
-          <img class="loading-hero" src="https://www.figma.com/api/mcp/asset/b862dd0d-59ba-4121-b2ef-6a8ba4c6e860" alt="" />
-          <h2>Someone is walking to you now.</h2>
-          <p>A trusted volunteer is on the way to walk you back safely. You're not alone.</p>
-          <button class="light-btn" id="loading-next-btn">
-            <span class="light-btn__icon" aria-hidden="true"></span>
-            <span class="light-btn__label">See responders on map</span>
-            <span class="light-btn__arrow" aria-hidden="true"></span>
+        <section class="app-view responder-screen" id="loading-view">
+          <div class="responder-illustration-crop" aria-hidden="true">
+            <img class="responder-hero-img" src="./assets/walking-girl.png" alt="" />
+          </div>
+          <div class="responder-content">
+            <h1>Someone is walking to you now.</h1>
+            <p>
+              A trusted volunteer is on the way to walk you back to your car.
+              <br />
+              You're not alone.
+            </p>
+          </div>
+          <button class="map-button" id="loading-next-btn" type="button">
+            <span class="map-button-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 22s7-4.35 7-10a7 7 0 1 0-14 0c0 5.65 7 10 7 10z" stroke="#ef3d5b" stroke-width="1.75" fill="#fff" />
+                <circle cx="12" cy="12" r="2.25" fill="#ef3d5b" />
+              </svg>
+            </span>
+            <span class="map-button-label">See responders on map</span>
+            <span class="map-button-chevron" aria-hidden="true">›</span>
           </button>
-          <button class="ghost-link white" id="loading-cancel-btn" type="button">Cancel Request</button>
+          <button class="cancel-request" id="loading-cancel-btn" type="button">Cancel Request</button>
         </section>
 
         <section class="app-view walking-view" id="walking-view">
-          <h2>A trusted volunteer is walking your way.</h2>
+          <h2>
+            A trusted volunteer<br />
+            is walking your way.
+          </h2>
           <p>Parker Willis is coming to escort you back to your car safely.</p>
           <div class="map-card map-card-large map-canvas" id="map-walking" aria-label="Interactive responder map"></div>
           <div class="map-car-marker" aria-hidden="true"><span class="map-car-glyph"></span></div>
@@ -201,16 +304,31 @@
         </section>
 
         <section class="app-view cancel-confirm-view" id="cancel-confirm-view">
+          <div class="cancel-confirm-hero" aria-hidden="true">
+            <span class="cancel-confirm-ring cancel-confirm-ring-outer"></span>
+            <span class="cancel-confirm-ring cancel-confirm-ring-mid"></span>
+            <span class="cancel-confirm-ring cancel-confirm-ring-inner"></span>
+            <span class="cancel-confirm-alert-icon">!</span>
+          </div>
           <h2>Are you sure you want to cancel?</h2>
-          <p>Your request will be cancelled in</p>
-          <div class="cancel-countdown" id="cancel-countdown-value" data-count="3"><span>3</span></div>
+          <p>Your request will be cancelled and your volunteer will be notified.</p>
+          <p class="cancel-countdown-caption">YOUR REQUEST WILL BE CANCELLED IN</p>
+          <div class="cancel-countdown" id="cancel-countdown-value" data-count="3">
+            <span class="cancel-countdown-number">3</span>
+            <span class="cancel-countdown-label">SECONDS</span>
+          </div>
           <div class="cancel-confirm-actions">
-            <button class="primary-btn cancel-now-btn" id="cancel-now-btn" type="button">Cancel Request</button>
-            <button class="secondary-btn cancel-go-back-btn" id="cancel-go-back-btn" type="button">Go Back</button>
+            <button class="primary-btn cancel-now-btn" id="cancel-now-btn" type="button">YES, CANCEL REQUEST</button>
+            <button class="secondary-btn cancel-go-back-btn" id="cancel-go-back-btn" type="button">NO, KEEP REQUEST</button>
           </div>
         </section>
       </div>
     </div>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
     <script src="https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js"></script>
     <script src="./script.js"></script>
   </body>
