@@ -22,6 +22,7 @@ let helpTapCount = 0;
 let helpTapResetTimer = null;
 let parkingStartMs = null;
 let parkingTimerInterval = null;
+let madeSafeDurationInterval = null;
 let swipeTransitionInProgress = false;
 let locationPermissionDeferred = false;
 let cancelCountdownTimer = null;
@@ -42,6 +43,17 @@ let osrmRouteDebounceTimer = null;
 let lastOsrmRouteKey = "";
 let osrmRouteRequestId = 0;
 
+/** Parking session map: user dot walks along roads from parked car → live location (Leaflet). */
+let parkingTimerRouteFollow = {
+  active: false,
+  latlngs: [],
+  t: 0,
+  rafId: null,
+  startedAt: 0,
+  durationMs: 52000
+};
+let parkingTimerWalkFetchId = 0;
+
 /** Call for Help: move only the user marker along the route polyline (no volunteer on this map). */
 let callHelpRouteFollow = {
   active: false,
@@ -50,6 +62,20 @@ let callHelpRouteFollow = {
   rafId: null,
   startedAt: 0,
   durationMs: 52000
+};
+
+/** Walking view: volunteer walks route to meet user (phase 1), then both escort to car (phase 3). */
+let walkingRouteFollow = {
+  active: false,
+  latlngs: [],
+  t: 0,
+  userPathT: 0,
+  volPathT: 0,
+  volStartT: 0,
+  phase1DurationMs: 0,
+  rafId: null,
+  startedAt: 0,
+  durationMs: 72000
 };
 
 const defaultCenterCoord = { latitude: 35.9546, longitude: -83.9292 };
@@ -66,10 +92,122 @@ function getEffectiveUserCoordForMap(slotId) {
   if (slotId === "map-start" && emulateUserAtCumberlandOnStartMap) {
     return { latitude: PARKED_CAR_FIXED_COORD.latitude, longitude: PARKED_CAR_FIXED_COORD.longitude };
   }
+  if (
+    slotId === "map-timer" &&
+    parkingTimerRouteFollow.active &&
+    parkingTimerRouteFollow.latlngs.length >= 2
+  ) {
+    const te = easeInOutCubic(parkingTimerRouteFollow.t);
+    return interpolateAlongRouteLatLngs(parkingTimerRouteFollow.latlngs, te);
+  }
   if (slotId === "map-help" && callHelpRouteFollow.active && callHelpRouteFollow.latlngs.length >= 2) {
     return interpolateAlongRouteLatLngs(callHelpRouteFollow.latlngs, callHelpRouteFollow.t);
   }
+  if (slotId === "map-walking" && walkingRouteFollow.active && walkingRouteFollow.latlngs.length >= 2) {
+    return interpolateAlongRouteLatLngs(walkingRouteFollow.latlngs, walkingRouteFollow.userPathT);
+  }
   return latestUserCoord;
+}
+
+function easeInOutCubic(t) {
+  const x = Math.max(0, Math.min(1, t));
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+/** Smooth Hermite edge0..edge1 → [0,1]. */
+function smoothstep01(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, edge1 === edge0 ? 0 : (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Closest point on polyline (pts: {lat,lng}[]) to coord; returns normalized arc-length t ∈ [0,1].
+ * Uses equirectangular scaling on longitude for a stable metric.
+ */
+function closestPointOnRouteLatLngs(pts, coord) {
+  if (!pts || pts.length === 0) return { t: 0, distSq: 0 };
+  if (pts.length === 1) {
+    const dLat = pts[0].lat - coord.latitude;
+    const dLng = pts[0].lng - coord.longitude;
+    return { t: 0, distSq: dLat * dLat + dLng * dLng };
+  }
+  const refLat = coord.latitude;
+  const cosRef = Math.max(0.2, Math.cos((refLat * Math.PI) / 180));
+  const px = coord.latitude;
+  const py = coord.longitude * cosRef;
+
+  const cumStart = [0];
+  let totalLen = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const dx = b.lat - a.lat;
+    const dy = (b.lng - a.lng) * cosRef;
+    totalLen += Math.hypot(dx, dy);
+    cumStart.push(totalLen);
+  }
+  if (totalLen < 1e-12) return { t: 0, distSq: 0 };
+
+  let bestDistSq = Infinity;
+  let bestAlong = 0;
+
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const ax = a.lat;
+    const ay = a.lng * cosRef;
+    const bx = b.lat;
+    const by = b.lng * cosRef;
+    const abx = bx - ax;
+    const aby = by - ay;
+    const apx = px - ax;
+    const apy = py - ay;
+    const ab2 = abx * abx + aby * aby;
+    const u = ab2 < 1e-18 ? 0 : Math.max(0, Math.min(1, (apx * abx + apy * aby) / ab2));
+    const cx = ax + u * abx;
+    const cy = ay + u * aby;
+    const dSq = (px - cx) ** 2 + (py - cy) ** 2;
+    if (dSq < bestDistSq) {
+      bestDistSq = dSq;
+      const segLen = Math.hypot(abx, aby);
+      bestAlong = cumStart[i - 1] + u * segLen;
+    }
+  }
+  return { t: Math.max(0, Math.min(1, bestAlong / totalLen)), distSq: bestDistSq };
+}
+
+/** Path t for volunteer (ahead) and user (behind) while escorting; offsets vanish near destination. */
+const WALKING_ESCORT_TAIL_START = 0.84;
+const WALKING_ESCORT_LEAD_T = 0.0052;
+const WALKING_ESCORT_LAG_T = 0.0075;
+const WALKING_VOL_START_T_MIN = 0.06;
+const WALKING_VOL_START_T_MAX = 0.36;
+
+function walkingEscortPathTs(uBase) {
+  const u = Math.max(0, Math.min(1, uBase));
+  const tailBlend = smoothstep01(WALKING_ESCORT_TAIL_START, 1, u);
+  const lead = WALKING_ESCORT_LEAD_T * (1 - tailBlend);
+  const lag = WALKING_ESCORT_LAG_T * (1 - tailBlend);
+  return {
+    volPathT: Math.min(1, u + lead),
+    userPathT: Math.max(0, Math.min(1, u - lag))
+  };
+}
+
+/** First 10s advance only a small path fraction (slow walk); remainder uses remaining duration. */
+const WALKING_ROUTE_SLOW_PHASE_MS = 10000;
+const WALKING_ROUTE_SLOW_PATH_FRACTION = 0.1;
+
+function walkingRoutePathProgressFromElapsed(elapsedMs, totalDurationMs) {
+  const e = Math.max(0, elapsedMs);
+  const total = Math.max(WALKING_ROUTE_SLOW_PHASE_MS + 1, totalDurationMs);
+  const p1 = WALKING_ROUTE_SLOW_PATH_FRACTION;
+  if (e <= WALKING_ROUTE_SLOW_PHASE_MS) {
+    return p1 * easeInOutCubic(e / WALKING_ROUTE_SLOW_PHASE_MS);
+  }
+  const rem = total - WALKING_ROUTE_SLOW_PHASE_MS;
+  const frac = rem > 0 ? Math.min(1, (e - WALKING_ROUTE_SLOW_PHASE_MS) / rem) : 1;
+  return p1 + (1 - p1) * easeInOutCubic(frac);
 }
 
 function flattenLeafletRouteLatLngs(raw) {
@@ -126,6 +264,101 @@ function stopCallHelpRouteFollow() {
   callHelpRouteFollow.t = 0;
 }
 
+function stopWalkingRouteFollow() {
+  if (walkingRouteFollow.rafId != null) {
+    cancelAnimationFrame(walkingRouteFollow.rafId);
+    walkingRouteFollow.rafId = null;
+  }
+  walkingRouteFollow.active = false;
+  walkingRouteFollow.latlngs = [];
+  walkingRouteFollow.t = 0;
+  walkingRouteFollow.userPathT = 0;
+  walkingRouteFollow.volPathT = 0;
+  walkingRouteFollow.volStartT = 0;
+  walkingRouteFollow.phase1DurationMs = 0;
+}
+
+function stopParkingTimerRouteFollow() {
+  if (parkingTimerRouteFollow.rafId != null) {
+    cancelAnimationFrame(parkingTimerRouteFollow.rafId);
+    parkingTimerRouteFollow.rafId = null;
+  }
+  parkingTimerRouteFollow.active = false;
+  parkingTimerRouteFollow.latlngs = [];
+  parkingTimerRouteFollow.t = 0;
+}
+
+async function fetchOsrmFootLatLngPath(from, to) {
+  const url = `https://router.project-osrm.org/route/v1/foot/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=full&geometries=geojson`;
+  const res = await fetch(url, { mode: "cors" });
+  if (!res.ok) throw new Error("osrm");
+  const data = await res.json();
+  const coords = data?.routes?.[0]?.geometry?.coordinates;
+  if (!Array.isArray(coords) || coords.length < 2) throw new Error("geom");
+  return coords.map(([lng, lat]) => ({ lat, lng }));
+}
+
+async function beginParkingTimerWalkFromCar() {
+  parkingTimerWalkFetchId += 1;
+  const fetchId = parkingTimerWalkFetchId;
+  stopParkingTimerRouteFollow();
+  if (activeMapProvider !== "leaflet" || !window.L) return;
+  if (activeViewId !== "parking-timer-view" || !parkedCarSet) return;
+  const origin = { latitude: parkedCarCoord.latitude, longitude: parkedCarCoord.longitude };
+  const dest = { ...latestUserCoord };
+  let latlngs = [];
+  try {
+    latlngs = await fetchOsrmFootLatLngPath(origin, dest);
+  } catch {
+    latlngs = [
+      { lat: origin.latitude, lng: origin.longitude },
+      { lat: dest.latitude, lng: dest.longitude }
+    ];
+  }
+  if (fetchId !== parkingTimerWalkFetchId) return;
+  if (activeViewId !== "parking-timer-view" || !parkedCarSet) return;
+  if (latlngs.length < 2) {
+    latlngs = [
+      { lat: origin.latitude, lng: origin.longitude },
+      { lat: dest.latitude, lng: dest.longitude }
+    ];
+  }
+  parkingTimerRouteFollow.latlngs = latlngs;
+  parkingTimerRouteFollow.active = true;
+  parkingTimerRouteFollow.t = 0;
+  parkingTimerRouteFollow.startedAt = performance.now();
+  parkingTimerRouteFollow.durationMs = Math.min(200000, Math.max(55000, latlngs.length * 220));
+  updateProviderUserMarkers();
+
+  const tick = () => {
+    if (!parkingTimerRouteFollow.active || activeViewId !== "parking-timer-view") {
+      stopParkingTimerRouteFollow();
+      updateProviderUserMarkers();
+      return;
+    }
+    const elapsed = performance.now() - parkingTimerRouteFollow.startedAt;
+    parkingTimerRouteFollow.t = Math.min(1, elapsed / parkingTimerRouteFollow.durationMs);
+    updateProviderUserMarkers();
+    const mapTimer = mapInstances.get("map-timer");
+    if (mapTimer && parkingTimerRouteFollow.latlngs.length >= 2) {
+      const te = easeInOutCubic(parkingTimerRouteFollow.t);
+      const pos = interpolateAlongRouteLatLngs(parkingTimerRouteFollow.latlngs, te);
+      mapTimer.panTo([pos.latitude, pos.longitude], { animate: false, noMoveStart: true });
+    }
+    if (parkingTimerRouteFollow.t < 1) {
+      parkingTimerRouteFollow.rafId = requestAnimationFrame(tick);
+    } else {
+      parkingTimerRouteFollow.rafId = null;
+      parkingTimerRouteFollow.active = false;
+      parkingTimerRouteFollow.latlngs = [];
+      parkingTimerRouteFollow.t = 0;
+      updateProviderUserMarkers();
+      focusActiveMap();
+    }
+  };
+  parkingTimerRouteFollow.rafId = requestAnimationFrame(tick);
+}
+
 function restartCallHelpRouteFollowAnimation() {
   if (activeMapProvider !== "leaflet" || !window.L) return;
   if (activeViewId !== "call-help-view" || !routeDemoEnabled || !parkedCarSet) {
@@ -141,7 +374,7 @@ function restartCallHelpRouteFollowAnimation() {
   callHelpRouteFollow.active = true;
   callHelpRouteFollow.t = 0;
   callHelpRouteFollow.startedAt = performance.now();
-  callHelpRouteFollow.durationMs = Math.min(88000, Math.max(20000, flat.length * 95));
+  callHelpRouteFollow.durationMs = Math.min(260000, Math.max(85000, flat.length * 300));
 
   const tick = () => {
     if (!callHelpRouteFollow.active || activeViewId !== "call-help-view" || !routeDemoEnabled) {
@@ -155,8 +388,7 @@ function restartCallHelpRouteFollowAnimation() {
     const mapHelp = mapInstances.get("map-help");
     if (mapHelp) {
       const pos = interpolateAlongRouteLatLngs(callHelpRouteFollow.latlngs, callHelpRouteFollow.t);
-      const z = leafletZoomForSlot("map-help");
-      mapHelp.setView([pos.latitude, pos.longitude], z, { animate: false });
+      mapHelp.panTo([pos.latitude, pos.longitude], { animate: false, noMoveStart: true });
     }
     if (callHelpRouteFollow.t < 1) {
       callHelpRouteFollow.rafId = requestAnimationFrame(tick);
@@ -165,6 +397,106 @@ function restartCallHelpRouteFollowAnimation() {
     }
   };
   callHelpRouteFollow.rafId = requestAnimationFrame(tick);
+}
+
+function restartWalkingRouteFollowAnimation() {
+  if (activeMapProvider !== "leaflet" || !window.L) return;
+  if (activeViewId !== "walking-view" || !routeDemoEnabled || !parkedCarSet) {
+    stopWalkingRouteFollow();
+    return;
+  }
+  let flat = [];
+  const layer = routeLayers.get("map-walking");
+  if (layer && typeof layer.getLatLngs === "function") {
+    flat = flattenLeafletRouteLatLngs(layer.getLatLngs());
+  }
+  if (flat.length < 2) {
+    flat = straightRouteLatLngs().map(([lat, lng]) => ({ lat, lng }));
+  }
+  if (flat.length < 2) return;
+  stopWalkingRouteFollow();
+  walkingRouteFollow.latlngs = flat;
+  walkingRouteFollow.active = true;
+  walkingRouteFollow.t = 0;
+  walkingRouteFollow.userPathT = 0;
+  walkingRouteFollow.volPathT = 0;
+  walkingRouteFollow.startedAt = performance.now();
+  walkingRouteFollow.durationMs = Math.min(180000, Math.max(55000, flat.length * 260));
+
+  const { t: nearestT } = closestPointOnRouteLatLngs(flat, volunteerCoord);
+  let volStartT = Math.min(WALKING_VOL_START_T_MAX, Math.max(WALKING_VOL_START_T_MIN, nearestT));
+  walkingRouteFollow.volStartT = volStartT;
+  const volStartPt = interpolateAlongRouteLatLngs(flat, volStartT);
+  volunteerCoord = { latitude: volStartPt.latitude, longitude: volStartPt.longitude };
+
+  const totalMs = walkingRouteFollow.durationMs;
+  const phase1Ms = Math.min(
+    Math.round(totalMs * 0.46),
+    Math.max(7500, Math.round(totalMs * 0.2 + volStartT * totalMs * 0.95))
+  );
+  walkingRouteFollow.phase1DurationMs = Math.min(phase1Ms, Math.max(5000, totalMs - 12000));
+
+  const tick = () => {
+    if (!walkingRouteFollow.active || activeViewId !== "walking-view" || !routeDemoEnabled) {
+      stopWalkingRouteFollow();
+      updateProviderUserMarkers();
+      syncLeafletDemoLayers();
+      updateWalkingOverlayMarkers();
+      return;
+    }
+    const elapsed = performance.now() - walkingRouteFollow.startedAt;
+    const totalMs = walkingRouteFollow.durationMs;
+    const p1 = walkingRouteFollow.phase1DurationMs;
+    const vol0 = walkingRouteFollow.volStartT;
+
+    if (elapsed < p1 && p1 > 0) {
+      const p = easeInOutCubic(elapsed / p1);
+      walkingRouteFollow.volPathT = vol0 * (1 - p);
+      walkingRouteFollow.userPathT = 0;
+    } else {
+      const phase3Ms = Math.max(1, totalMs - p1);
+      const e3 = elapsed - p1;
+      const uBase = walkingRoutePathProgressFromElapsed(e3, phase3Ms);
+      const esc = walkingEscortPathTs(uBase);
+      walkingRouteFollow.volPathT = esc.volPathT;
+      walkingRouteFollow.userPathT = esc.userPathT;
+    }
+
+    const flatPts = walkingRouteFollow.latlngs;
+    const uPos = interpolateAlongRouteLatLngs(flatPts, walkingRouteFollow.userPathT);
+    const vPos = interpolateAlongRouteLatLngs(flatPts, walkingRouteFollow.volPathT);
+    walkingRouteFollow.t = (walkingRouteFollow.userPathT + walkingRouteFollow.volPathT) / 2;
+    updateProviderUserMarkers();
+    syncLeafletDemoLayers();
+    updateWalkingOverlayMarkers();
+    const walkMap = mapInstances.get("map-walking");
+    if (walkMap && flatPts.length >= 2) {
+      walkMap.panTo([(uPos.latitude + vPos.latitude) / 2, (uPos.longitude + vPos.longitude) / 2], {
+        animate: false,
+        noMoveStart: true
+      });
+    }
+    if (elapsed < walkingRouteFollow.durationMs) {
+      walkingRouteFollow.rafId = requestAnimationFrame(tick);
+    } else {
+      walkingRouteFollow.rafId = null;
+      latestUserCoord = { latitude: parkedCarCoord.latitude, longitude: parkedCarCoord.longitude };
+      volunteerCoord = { latitude: parkedCarCoord.latitude, longitude: parkedCarCoord.longitude };
+      stopWalkingRouteFollow();
+      updateProviderUserMarkers();
+      syncLeafletDemoLayers();
+      updateWalkingOverlayMarkers();
+      setActiveView("made-safe-view");
+    }
+  };
+  walkingRouteFollow.rafId = requestAnimationFrame(tick);
+}
+
+function getWalkingVolunteerDisplayCoord() {
+  if (walkingRouteFollow.active && walkingRouteFollow.latlngs.length >= 2) {
+    return interpolateAlongRouteLatLngs(walkingRouteFollow.latlngs, walkingRouteFollow.volPathT);
+  }
+  return volunteerCoord;
 }
 
 /** Volunteer starts a short walk from the user (not from the parked car) so the approach feels natural. */
@@ -182,8 +514,13 @@ function placeVolunteerStartNearUser() {
 }
 const mapInstances = new Map();
 const volunteerImageSrc = "https://www.figma.com/api/mcp/asset/e1812f10-b92e-4646-b932-e6e8f6d3b2ee";
+/** Figma node 368:26 — "car location pin" (flat export, 42×42); tip at bottom center of asset */
+const CAR_LOCATION_PIN_SRC = "assets/car-location-pin.png";
+const CAR_LOCATION_PIN_W = 42;
+const CAR_LOCATION_PIN_H = 42;
 
 const PARKING_NOTE_STORAGE_KEY = "parkpal_parking_note";
+const PARKING_SESSION_STARTED_MS_KEY = "parkpal_parking_session_started_ms";
 
 function getStoredParkingNote() {
   try {
@@ -279,13 +616,68 @@ async function syncTimeFromApi() {
   }
 }
 
+function getParkingSessionStartedMs() {
+  if (parkingStartMs != null) return parkingStartMs;
+  try {
+    const raw = localStorage.getItem(PARKING_SESSION_STARTED_MS_KEY);
+    if (!raw) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Matches summary examples: `12m`, `1h 07m`, `2h 15m` (minutes zero-padded when hours ≥ 1). */
+function formatParkingDurationForSummary(elapsedMs) {
+  const totalMin = Math.max(0, Math.floor(elapsedMs / 60000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h < 1) return `${m}m`;
+  return `${h}h ${String(m).padStart(2, "0")}m`;
+}
+
+/** e.g. "Today, 5:38 PM" from the saved Start parking instant (local clock). */
+function formatParkedAtSummary(startMs) {
+  if (startMs == null) return "—";
+  const start = new Date(startMs);
+  if (Number.isNaN(start.getTime())) return "—";
+  const now = new Date();
+  const timeStr = start.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (start.toDateString() === now.toDateString()) return `Today, ${timeStr}`;
+  const yest = new Date(now);
+  yest.setDate(yest.getDate() - 1);
+  if (start.toDateString() === yest.toDateString()) return `Yesterday, ${timeStr}`;
+  const datePart = start.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  return `${datePart}, ${timeStr}`;
+}
+
+function updateMadeSafeParkingSummary() {
+  const durationEl = document.getElementById("made-safe-parking-duration");
+  const parkedAtEl = document.getElementById("made-safe-parked-at");
+  const start = getParkingSessionStartedMs();
+  const elapsed = start == null ? 0 : Math.max(0, Date.now() - start);
+  if (durationEl) durationEl.textContent = formatParkingDurationForSummary(elapsed);
+  if (parkedAtEl) parkedAtEl.textContent = formatParkedAtSummary(start);
+}
+
 function setActiveView(id) {
   if (!views.includes(id)) return;
+  if (madeSafeDurationInterval) {
+    clearInterval(madeSafeDurationInterval);
+    madeSafeDurationInterval = null;
+  }
   if (id !== "cancel-confirm-view") stopCancelCountdown();
   const previousViewId = activeViewId;
   activeViewId = id;
   if (previousViewId === "call-help-view" && id !== "call-help-view") {
     stopCallHelpRouteFollow();
+  }
+  if (previousViewId === "parking-timer-view" && id !== "parking-timer-view") {
+    stopParkingTimerRouteFollow();
+  }
+  if (previousViewId === "walking-view" && id !== "walking-view") {
+    stopWalkingRouteFollow();
   }
   document.querySelectorAll(".app-view").forEach((el) => {
     el.classList.remove("is-active", "swipe-transition-current", "swipe-transition-next");
@@ -298,6 +690,9 @@ function setActiveView(id) {
   if (id === "call-help-view" && routeDemoEnabled && parkedCarSet) {
     placeVolunteerStartNearUser();
   }
+  if (id === "walking-view" && routeDemoEnabled && parkedCarSet) {
+    placeVolunteerStartNearUser();
+  }
   if (id === "call-help-view") syncHelpNotePreview();
   setTimeout(() => {
     focusActiveMap();
@@ -305,7 +700,15 @@ function setActiveView(id) {
     if (id === "call-help-view" && routeDemoEnabled && parkedCarSet) {
       restartCallHelpRouteFollowAnimation();
     }
+    if (id === "parking-timer-view") void beginParkingTimerWalkFromCar();
+    if (id === "walking-view" && routeDemoEnabled && parkedCarSet) {
+      void restartWalkingRouteFollowAnimation();
+    }
   }, 0);
+  if (id === "made-safe-view") {
+    updateMadeSafeParkingSummary();
+    madeSafeDurationInterval = setInterval(updateMadeSafeParkingSummary, 1000);
+  }
 }
 
 function stopCancelCountdown() {
@@ -359,6 +762,11 @@ function setOnboardingSlide(index) {
 
 function startParkingTimer() {
   parkingStartMs = Date.now();
+  try {
+    localStorage.setItem(PARKING_SESSION_STARTED_MS_KEY, String(parkingStartMs));
+  } catch {
+    /* ignore quota / private mode */
+  }
   const timerEl = document.getElementById("parking-timer-readout");
   if (!timerEl) return;
   const renderTimer = () => {
@@ -591,7 +999,8 @@ function initNavigation() {
   document.getElementById("loading-next-btn")?.addEventListener("click", show("walking-view"));
   document.getElementById("loading-cancel-btn")?.addEventListener("click", () => openCancelConfirm("loading-view"));
   document.getElementById("walk-cancel-btn")?.addEventListener("click", () => openCancelConfirm("walking-view"));
-  document.getElementById("walk-safe-btn")?.addEventListener("click", show("made-safe-view"));
+  /* "Call" is intentionally inert in this build (no dial / navigation). */
+  document.getElementById("walk-safe-btn")?.addEventListener("click", () => {});
   document.getElementById("cancel-now-btn")?.addEventListener("click", () => {
     stopCancelCountdown();
     setActiveView("call-help-view");
@@ -603,6 +1012,16 @@ function initNavigation() {
   document.getElementById("restart-flow-btn")?.addEventListener("click", () => {
     stopCancelCountdown();
     clearParkingSessionNote();
+    try {
+      localStorage.removeItem(PARKING_SESSION_STARTED_MS_KEY);
+    } catch {
+      /* ignore */
+    }
+    parkingStartMs = null;
+    if (parkingTimerInterval) {
+      clearInterval(parkingTimerInterval);
+      parkingTimerInterval = null;
+    }
     setOnboardingSlide(0);
     setActiveView("opening-view");
   });
@@ -657,9 +1076,11 @@ function focusActiveMap() {
   if (activeMapProvider !== "leaflet" || !window.L) return;
   const activeMapId = getMapIdForView(activeViewId);
   if (!activeMapId) return;
+  if (activeMapId === "map-walking" && walkingRouteFollow.active) return;
   const map = mapInstances.get(activeMapId);
   if (!map) return;
   map.invalidateSize();
+  if (activeMapId === "map-timer" && parkingTimerRouteFollow.active) return;
   const userPos = getEffectiveUserCoordForMap(activeMapId);
   const points = [[userPos.latitude, userPos.longitude]];
   if (parkedCarSet && (activeMapId === "map-timer" || activeMapId === "map-help" || activeMapId === "map-walking")) {
@@ -703,12 +1124,15 @@ function updateWalkingOverlayMarkers() {
   const userEl = document.querySelector(".map-user-dot");
   const volunteerEl = document.querySelector(".map-volunteer-dot");
   const carPoint = mapPointForCoordinate(walkingMap, parkedCarCoord);
-  const userPoint = mapPointForCoordinate(walkingMap, latestUserCoord);
-  const volunteerPoint = mapPointForCoordinate(walkingMap, volunteerCoord);
+  const userPos = getEffectiveUserCoordForMap("map-walking");
+  const userPoint = mapPointForCoordinate(walkingMap, userPos);
+  const volCoord = getWalkingVolunteerDisplayCoord();
+  const volunteerPoint = mapPointForCoordinate(walkingMap, volCoord);
   if (carEl && carPoint) {
     carEl.style.left = `${carPoint.x}px`;
     carEl.style.top = `${carPoint.y}px`;
-    carEl.style.transform = "translate(-50%, -100%) rotate(-45deg)";
+    /* Pin tip (bottom center) sits on the route coordinate */
+    carEl.style.transform = "translate(-50%, -100%)";
   }
   if (userEl && userPoint) {
     userEl.style.left = `${userPoint.x}px`;
@@ -746,12 +1170,12 @@ function updateWalkingRoute() {
 
 function createLeafletCarIcon() {
   if (!window.L) return null;
-  const carSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="white" d="M12 4.2 14.2 8.5H9.8L12 4.2zm-6.2 9.3l1-3.8c.2-.7.75-1.2 1.45-1.2h9.5c.7 0 1.25.5 1.45 1.2l1 3.8H5.8zm.7 1.4h11v1.2H6.5v-1.2zm1.8 2.6a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 0 0-2.2 0zm8.4 0a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 0 0-2.2 0zM9.2 9.2h5.6c.35 0 .65.22.75.55L16 11.2H8l.45-1.45c.1-.33.4-.55.75-.55z"/></svg>`;
   return window.L.divIcon({
     className: "",
-    html: `<span class="leaflet-parked-car-pin" role="img" aria-label="Parked car"><span class="leaflet-parked-car-pin__drop" aria-hidden="true"><span class="leaflet-parked-car-pin__car">${carSvg}</span></span></span>`,
-    iconSize: [44, 52],
-    iconAnchor: [22, 52]
+    html: `<span class="leaflet-car-location-pin" role="img" aria-label="Parked car"><img class="leaflet-car-location-pin__img" src="${CAR_LOCATION_PIN_SRC}" width="${CAR_LOCATION_PIN_W}" height="${CAR_LOCATION_PIN_H}" alt="" decoding="async" /></span>`,
+    iconSize: [CAR_LOCATION_PIN_W, CAR_LOCATION_PIN_H],
+    iconAnchor: [CAR_LOCATION_PIN_W / 2, CAR_LOCATION_PIN_H],
+    popupAnchor: [0, -CAR_LOCATION_PIN_H]
   });
 }
 
@@ -821,6 +1245,7 @@ function clearOsrmRouteDebounce() {
 
 function removeHelpWalkingRouteLayers() {
   stopCallHelpRouteFollow();
+  stopWalkingRouteFollow();
   ["map-help", "map-walking"].forEach((slotId) => {
     const map = mapInstances.get(slotId);
     if (!map || !routeLayers.has(slotId)) return;
@@ -895,6 +1320,8 @@ function updateAllMapRegions() {
         new mapkit.CoordinateSpan(slot.zoomDelta, slot.zoomDelta)
       );
     } else if (activeMapProvider === "leaflet" && typeof map.setView === "function") {
+      if (slot.id === "map-timer" && parkingTimerRouteFollow.active) return;
+      if (slot.id === "map-walking" && walkingRouteFollow.active) return;
       const zoom = leafletZoomForSlot(slot.id);
       map.setView([c.latitude, c.longitude], zoom, { animate: true, duration: 0.5 });
     }
@@ -967,8 +1394,10 @@ function syncLeafletDemoLayers() {
 
   if (walkMap && activeViewId === "walking-view") {
     let volunteerMarker = volunteerLayers.get("map-walking");
+    const volCoord = getWalkingVolunteerDisplayCoord();
+    const volLatLng = [volCoord.latitude, volCoord.longitude];
     if (!volunteerMarker) {
-      volunteerMarker = window.L.marker([volunteerCoord.latitude, volunteerCoord.longitude], {
+      volunteerMarker = window.L.marker(volLatLng, {
         icon: createLeafletVolunteerIcon(),
         interactive: false,
         keyboard: false,
@@ -976,7 +1405,7 @@ function syncLeafletDemoLayers() {
       }).addTo(walkMap);
       volunteerLayers.set("map-walking", volunteerMarker);
     } else {
-      volunteerMarker.setLatLng([volunteerCoord.latitude, volunteerCoord.longitude]);
+      volunteerMarker.setLatLng(volLatLng);
     }
   } else if (volunteerLayers.has("map-walking") && walkMap) {
     walkMap.removeLayer(volunteerLayers.get("map-walking"));
@@ -1005,6 +1434,7 @@ function syncLeafletDemoLayers() {
 function startVolunteerMovement() {
   if (volunteerMoveTimer) clearInterval(volunteerMoveTimer);
   volunteerMoveTimer = setInterval(() => {
+    if (walkingRouteFollow.active) return;
     const factor = 0.16;
     volunteerCoord = {
       latitude: volunteerCoord.latitude + (latestUserCoord.latitude - volunteerCoord.latitude) * factor,
@@ -1021,6 +1451,10 @@ function initGeolocationTracking() {
   if (!("geolocation" in navigator)) return;
   geoWatchId = navigator.geolocation.watchPosition(
     (position) => {
+      if (walkingRouteFollow.active) {
+        updateWalkingOverlayMarkers();
+        return;
+      }
       latestUserCoord = {
         latitude: position.coords.latitude,
         longitude: position.coords.longitude

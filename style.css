@@ -61,65 +61,55 @@ body {
 .onboarding-illustration-2 .onboarding-art { width: 295.05%; height: 100.01%; left: -97.88%; top: 0; }
 .onboarding-illustration-3 .onboarding-art { width: 303.64%; height: 100.01%; left: -203.64%; top: 0; }
 
-/* Layered circular onboarding CTA — no PNG (avoids baked-in black square / crescent) */
-.onboarding-icon-button {
-  width: 92px;
-  height: 92px;
-  margin: 0 auto 16px;
+/* Figma icon groups 434:52 "location icon", 434:53 "feet icon", 434:54 "heart icon" — flat PNGs, frame coords on onboarding 1–3 */
+.onboarding-figma-icon {
+  position: absolute;
+  z-index: 7;
   padding: 0;
+  margin: 0;
   border: none;
-  border-radius: 50%;
-  position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  background: transparent;
+  display: block;
+  line-height: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  -webkit-user-drag: none;
   user-select: none;
-  background: #ef5350;
-  box-shadow:
-    0 0 0 3px rgba(255, 252, 248, 0.98),
-    0 0 0 4px rgba(255, 255, 255, 0.18),
-    0 12px 30px rgba(229, 90, 108, 0.45),
-    0 5px 16px rgba(241, 88, 108, 0.35);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  -webkit-user-drag: none;
+  box-sizing: border-box;
 }
-.onboarding-icon-button--static {
+.onboarding-figma-icon--static {
   cursor: default;
   pointer-events: none;
 }
-.onboarding-icon-button:focus-visible {
+.onboarding-figma-icon:focus-visible {
   outline: 2px solid #1b274e;
   outline-offset: 4px;
+  border-radius: 50%;
 }
-.onboarding-icon-button__svg {
-  position: relative;
-  z-index: 1;
-  width: 36px;
-  height: 36px;
+.onboarding-figma-icon img {
   display: block;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
 }
-.onboarding-icon-button__svg--pin {
-  width: 34px;
-  height: 41px;
+.onboarding-figma-icon--location {
+  left: 121px;
+  top: 493px;
+  width: 149px;
+  height: 149px;
 }
-.onboarding-icon-button__svg--feet {
-  width: 40px;
-  height: 40px;
+.onboarding-figma-icon--feet {
+  left: 118px;
+  top: 491px;
+  width: 154px;
+  height: 154px;
 }
-.onboarding-icon-button__svg--hearts {
-  width: 44px;
-  height: 36px;
-}
-/* Flat white glyphs — no inner shading; soft luminous edge on coral */
-.onboarding-icon-symbol {
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.55))
-    drop-shadow(0 0 6px rgba(255, 255, 255, 0.28));
+.onboarding-figma-icon--heart {
+  left: 139px;
+  top: 500px;
+  width: 136px;
+  height: 136px;
 }
 
 .bottom-content {
@@ -152,6 +142,13 @@ body {
 .onboarding-slide:nth-child(1) .bottom-content p { max-width: 238px; }
 .onboarding-slide:nth-child(2) .bottom-content p { max-width: 285px; }
 .onboarding-slide:nth-child(3) .bottom-content p { max-width: 328px; line-height: 1.09; }
+/* Slide 3: push heading / body / CONTINUE down — positive translateY moves block lower; heart icon CSS untouched */
+.onboarding-slide:nth-child(3):not(.active) .bottom-content {
+  transform: translateX(-50%) translateY(126px);
+}
+.onboarding-slide:nth-child(3).active .bottom-content {
+  transform: translateX(-50%) translateY(36px);
+}
 .onboarding-continue { position: relative; left: auto; top: auto; width: 100%; height: 64px; margin-top: 34px; transform: none; z-index: 10; }
 .onboarding-dots { position: relative; left: auto; bottom: auto; transform: none; display: flex; justify-content: center; gap: 12px; z-index: 10; margin-top: 48px; }
 .dot { width: 12px; height: 12px; border-radius: 999px; background: #c8c8c8; }
@@ -230,9 +227,9 @@ body {
 #app-screen.is-transitioning .swipe-transition-next{transform:translateY(0)}
 
 /* Main app screens */
-.start-view,.timer-view,.help-view,.safe-view { background: #efefef; }
+.start-view,.timer-view,.help-view,.safe-view:not(#made-safe-view) { background: #efefef; }
 .timer-view { background: #fff; }
-.start-view h2,.start-view p,.timer-view h2,.help-view h2,.help-view p,.loading-view h2,.loading-view p,.walking-view h2,.walking-view p { margin: 0; }
+.start-view h2,.start-view p,.timer-view h2,.help-view h2,.help-view p,.loading-view h2,.loading-view p,.walking-view h2,.walking-view p,.cancel-confirm-view h2,.cancel-confirm-view p,.made-safe-view h2,.made-safe-view p { margin: 0; }
 .start-view h2 { position: absolute; top: 82px; left: 18px; width: 244px; color: #1b274e; font-size: 24px; line-height: 1.25; font-weight: 400; }
 .start-view p { position: absolute; top: 133px; left: 18px; color: #757575; font-size: 14px; line-height: 27px; font-weight: 400; }
 .map-card { position: absolute; left: 18px; top: 163px; width: 367px; height: 595px; object-fit: cover; border-radius: 24px; opacity: .96; box-shadow: -6px -5px 4px rgba(255,255,255,.25),0 4px 4px rgba(0,0,0,.25), inset 0 4px 4px rgba(0,0,0,.25); }
@@ -286,43 +283,20 @@ body {
   background: #f14058;
   box-shadow: inset 0 2px 4px rgba(255,255,255,.22);
 }
-.leaflet-parked-car-pin {
-  position: relative;
-  width: 44px;
-  height: 52px;
+/* Figma 368:26 "car location pin" — Leaflet DivIcon uses literal PNG (no CSS reconstruction) */
+.leaflet-car-location-pin {
+  display: block;
+  line-height: 0;
+  width: 42px;
+  height: 42px;
   pointer-events: none;
 }
-.leaflet-parked-car-pin__drop {
-  position: absolute;
-  left: 50%;
-  top: 5px;
-  width: 36px;
-  height: 36px;
-  margin-left: -18px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  transform-origin: center center;
-  background: linear-gradient(145deg, #ff5a6e 0%, #ef3d58 45%, #e42e4a 100%);
-  box-shadow:
-    0 0 0 2.5px #fff,
-    0 3px 10px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-.leaflet-parked-car-pin__car {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 20px;
-  height: 20px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  filter: drop-shadow(0 0.5px 0 rgba(0, 0, 0, 0.06));
-}
-.leaflet-parked-car-pin__car svg {
+.leaflet-car-location-pin__img {
   display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  image-rendering: auto;
 }
 .leaflet-volunteer-marker-wrap {
   display: block;
@@ -514,6 +488,7 @@ body {
 .call-help-map-wrap .mapkit-map,
 .call-help-map-wrap .leaflet-container {
   border-radius: inherit;
+  touch-action: none;
 }
 .help-note-preview.help-note-map-overlay {
   position: absolute;
@@ -534,6 +509,7 @@ body {
   text-align: left;
   box-sizing: border-box;
   pointer-events: auto;
+  touch-action: auto;
 }
 .help-note-preview-label {
   display: block;
@@ -586,130 +562,133 @@ body {
   pointer-events: none;
 }
 
+/* Figma frame 266:160 "loading screen while it finds you someone" — 402×874, Dev Mode source */
 .responder-screen {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, #f43f65 0%, #ef3d5b 100%);
+  background: #ec435d;
   overflow: hidden;
   box-sizing: border-box;
   color: #fff;
-  /* Single source for hero height so illustration + headline stay aligned with Figma rhythm */
-  --responder-hero-h: min(24vh, 204px);
 }
-/* walking-girl.png is a full device-frame export — clip top region so only the hero illustration shows */
+/* Node 273:232 — 307×385 @ (0, 65); inner image transform from Dev Mode export */
 .responder-illustration-crop {
   position: absolute;
   left: 0;
-  right: 0;
-  top: 0;
-  height: var(--responder-hero-h);
-  max-height: 220px;
+  top: 65px;
+  width: 307px;
+  height: 385px;
   overflow: hidden;
   pointer-events: none;
 }
 .responder-hero-img {
+  position: absolute;
+  left: 0;
+  top: -29.56%;
+  width: 147.58%;
+  height: 254.7%;
+  max-width: none;
   display: block;
-  width: 100%;
-  height: auto;
-  transform: translateY(-11%);
-  transform-origin: top center;
+  object-fit: fill;
 }
 .responder-content {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  top: calc(var(--responder-hero-h) + 4px);
-  max-width: none;
-  text-align: left;
-}
-.responder-content h1 {
-  font-size: 23px;
-  line-height: 1.12;
-  font-weight: 800;
-  margin: 0 0 7px;
-  color: #fff;
-  max-width: 320px;
-}
-.responder-content p {
-  font-size: 15px;
-  line-height: 1.32;
-  font-weight: 400;
+  position: static;
   margin: 0;
-  color: #fff;
-  max-width: 300px;
+  padding: 0;
 }
+/* 273:233 */
+.responder-content h1 {
+  position: absolute;
+  left: 43px;
+  top: 464px;
+  width: 298px;
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #fff;
+}
+/* 273:236 */
+.responder-content p {
+  position: absolute;
+  left: 43px;
+  top: 544px;
+  width: 237px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: normal;
+  color: #fff;
+}
+/* 273:235 — Figma uses raster slice; layout box + shadows/radius from Dev Mode */
 .map-button {
   position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 126px;
-  height: 44px;
-  padding: 0 14px 0 12px;
-  border-radius: 14px;
+  left: 34px;
+  top: 712px;
+  width: 333px;
+  height: 72px;
+  padding: 0 18px;
+  border-radius: 27px;
   border: none;
   background: #fff;
   color: #ef3d5b;
   font-size: 14px;
   font-weight: 700;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.13);
+  line-height: 1;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25), inset 0 4px 4px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
   box-sizing: border-box;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease, opacity 180ms ease;
 }
 .map-button-icon {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 .map-button-icon svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 .map-button-label {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   text-align: left;
-  line-height: 1;
+  line-height: normal;
   min-width: 0;
   display: flex;
   align-items: center;
 }
-.map-button-chevron {
-  flex: 0 0 auto;
-  font-size: 22px;
-  font-weight: 300;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  margin-left: 2px;
-  opacity: 0.95;
-}
+/* 273:238 */
 .cancel-request {
   position: absolute;
-  bottom: 46px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100% - 48px);
+  left: 87px;
+  top: 798px;
+  width: 220px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
   background: transparent;
   border: none;
   color: #fff;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: normal;
   cursor: pointer;
   text-align: center;
-  padding: 0;
-  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
 /* Walking / responder map: hide system chrome; canvas behind inset pink card */
@@ -729,70 +708,67 @@ body:has(#walking-view.is-active) .phone-shell {
   box-shadow: 0 6px 20px rgba(25, 18, 32, 0.05);
 }
 
-/* Inset rounded card (Figma) — coordinates are relative to this box */
+/* Figma frame 266:180 "walking your way" — 402×874 Dev Mode layout */
 #walking-view.walking-view {
-  inset: 10px;
-  border-radius: 24px;
+  inset: 0;
+  border-radius: 0;
   overflow: hidden;
   background: #ffe9e9;
-  box-shadow: 0 6px 22px rgba(35, 24, 40, 0.06);
-  --walk-map-h: min(36vh, 300px);
+  box-shadow: none;
 }
 .walking-view h2 {
   position: absolute;
-  left: 14px;
-  top: 14px;
-  width: min(268px, calc(100% - 28px));
+  left: 23px;
+  top: 55px;
+  width: 298px;
   margin: 0;
   color: #1b274e;
-  font-size: 19px;
+  font-size: 25px;
   font-weight: 700;
-  line-height: 1.14;
+  line-height: normal;
 }
 .walking-view p {
   position: absolute;
-  left: 14px;
-  top: 56px;
-  width: calc(100% - 28px);
-  max-width: 320px;
+  left: 22px;
+  top: 125px;
+  width: 333px;
   margin: 0;
   color: #1b274e;
-  font-size: 14px;
-  line-height: 1.28;
-  font-weight: 400;
+  font-size: 18px;
+  line-height: normal;
+  font-weight: 300;
 }
+/* Node 353:45 Card2 */
 .walking-view .map-card-large {
-  left: 12px;
-  top: 118px;
-  width: calc(100% - 24px);
-  height: var(--walk-map-h, min(36vh, 300px));
-  max-height: 320px;
-  border-radius: 12px;
-  box-shadow: -3px -2px 4px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.1), inset 0 2px 3px rgba(0, 0, 0, 0.06);
+  left: 16px;
+  top: 178px;
+  width: 366px;
+  height: 492px;
+  border-radius: 14px;
+  opacity: 0.96;
+  z-index: 0;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25), inset 0 4px 4px rgba(0, 0, 0, 0.25);
 }
+/* Figma 368:26 "car location pin" — MapKit walking overlay (script positions tip on latlng) */
 .map-car-marker {
   position: absolute;
   left: 252px;
   top: 340px;
   width: 42px;
   height: 42px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  background: #ff3956;
-  z-index: 5;
-  box-shadow: 0 3px 8px rgba(0,0,0,.24), 0 0 0 2px #fff;
-}
-.map-car-marker span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-.map-car-glyph {
-  width: 19px;
-  height: 19px;
+  transform: none;
   display: block;
-  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M6.6 15.5c-.9 0-1.6.7-1.6 1.6s.7 1.6 1.6 1.6 1.6-.7 1.6-1.6-.7-1.6-1.6-1.6Zm10.8 0c-.9 0-1.6.7-1.6 1.6s.7 1.6 1.6 1.6 1.6-.7 1.6-1.6-.7-1.6-1.6-1.6ZM5.2 13.2l1.2-4.2c.3-1.2 1.4-2 2.6-2h6c1.2 0 2.3.8 2.6 2l1.2 4.2c1 .2 1.8 1.1 1.8 2.2v2.2c0 .6-.5 1.1-1.1 1.1h-.9c0-1.4-1.2-2.6-2.6-2.6s-2.6 1.2-2.6 2.6h-4.8c0-1.4-1.2-2.6-2.6-2.6s-2.6 1.2-2.6 2.6h-.9c-.6 0-1.1-.5-1.1-1.1v-2.2c0-1.1.8-2 1.8-2.2Zm2-.2h9.6l-.9-3.2c-.1-.5-.6-.8-1.1-.8H9.2c-.5 0-1 .3-1.1.8L7.2 13Z'/%3E%3C/svg%3E");
+  line-height: 0;
+  background: transparent;
+  box-shadow: none;
+  z-index: 1;
+}
+.map-car-marker__img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  image-rendering: auto;
 }
 .map-user-dot { left: 112px; top: 426px; width: 16px; height: 16px; z-index: 4; }
 .map-user-dot .location-beacon__ring {
@@ -800,6 +776,24 @@ body:has(#walking-view.is-active) .phone-shell {
   background: radial-gradient(circle, rgba(241,64,88,.34) 0%, rgba(241,64,88,.2) 60%, rgba(241,64,88,.06) 100%);
 }
 .map-user-dot .location-beacon__center { width: 16px; height: 16px; border-radius: 50%; background: #ff465e; box-shadow: 0 0 0 3px #fff; }
+#walking-view .map-user-dot {
+  left: 171px;
+  top: 350px;
+  width: 26px;
+  height: 35px;
+  z-index: 1;
+}
+#walking-view .map-user-dot .location-beacon__ring {
+  inset: -45%;
+  background: radial-gradient(circle, rgba(32,132,255,.42) 0%, rgba(32,132,255,.24) 60%, rgba(32,132,255,.08) 100%);
+}
+#walking-view .map-user-dot .location-beacon__center {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #1f7aed;
+  box-shadow: 0 0 0 2px #fff;
+}
 .map-volunteer-dot {
   position: absolute;
   left: 150px;
@@ -811,85 +805,99 @@ body:has(#walking-view.is-active) .phone-shell {
   box-shadow: 0 3px 8px rgba(0,0,0,.24), 0 0 0 2px #fff;
   overflow: hidden;
 }
+#walking-view .map-volunteer-dot {
+  left: 132px;
+  top: 404px;
+  width: 40px;
+  height: 40px;
+  z-index: 1;
+}
 .map-volunteer-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Node 273:252 + inner nodes 273:261, 273:263–273:267, 273:254/259 */
 .volunteer-card {
   position: absolute;
-  left: 12px;
-  top: calc(118px + var(--walk-map-h, min(36vh, 300px)) + 10px);
-  width: calc(100% - 24px);
-  height: 118px;
-  border-radius: 14px;
+  left: 16px;
+  top: 682px;
+  width: 369px;
+  height: 161px;
+  border-radius: 17px;
   background: #fff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   padding: 0;
+  z-index: 2;
 }
-.volunteer-card > img {
+.volunteer-card-photo {
   position: absolute;
-  left: 12px;
-  top: 14px;
-  width: 42px;
-  height: 42px;
+  left: 14px;
+  top: 17px;
+  width: 57px;
+  height: 57px;
   border-radius: 50%;
-}
-.volunteer-card > div:first-of-type {
-  position: absolute;
-  left: 64px;
-  top: 14px;
-  right: 12px;
-  width: auto;
-}
-.volunteer-card strong {
+  object-fit: cover;
   display: block;
-  font-size: 16px;
-  line-height: 1.1;
-  margin-bottom: 2px;
+}
+.volunteer-card-text {
+  position: absolute;
+  left: 90px;
+  top: 26px;
+  width: 260px;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.volunteer-card-text strong {
+  display: block;
+  font-size: 20px;
+  line-height: normal;
+  margin: 0;
   font-weight: 700;
   color: #1b274e;
 }
-.volunteer-card span {
+.volunteer-card-text .volunteer-role {
+  position: absolute;
+  left: 0;
+  top: 25px;
   display: block;
-  font-size: 11px;
-  line-height: 1.18;
-  color: #4a5477;
-}
-.volunteer-card > div:first-of-type span:first-of-type {
-  font-weight: 600;
-  margin-bottom: 2px;
-  color: #5c647e;
-}
-.volunteer-card > div:first-of-type span:last-of-type {
-  font-size: 11px;
+  font-size: 10px;
+  line-height: normal;
   font-weight: 700;
-  letter-spacing: 0;
+  color: #373737;
+}
+.volunteer-card-text .volunteer-status {
+  position: absolute;
+  left: 0;
+  top: 42px;
+  display: block;
+  font-size: 10px;
+  line-height: normal;
+  font-weight: 700;
   color: #1b274e;
 }
 .volunteer-actions {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  left: 21px;
+  top: 95px;
+  width: 326px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 158px 158px;
+  gap: 10px;
 }
 .volunteer-actions button {
-  height: 36px;
+  height: 48px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   background: #ff3848;
   color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: normal;
   box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.12);
   cursor: pointer;
-  transition: transform 170ms ease, box-shadow 170ms ease, filter 170ms ease, background-color 170ms ease;
-}
-.volunteer-actions #walk-safe-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding-left: 0;
+  padding: 0;
+  transition: transform 170ms ease, box-shadow 170ms ease, filter 170ms ease, background-color 170ms ease;
 }
 .call-btn-icon {
   width: 15px;
@@ -899,85 +907,353 @@ body:has(#walking-view.is-active) .phone-shell {
   opacity: 0.95;
 }
 
-.safe-view img { position: absolute; top: 88px; left: 0; width: 100%; height: 712px; object-fit: cover; }
-.safe-view .restart-btn { top: 812px; height: 42px; font-size: 15px; }
-
-.cancel-confirm-view { background: #efefef; }
-.cancel-confirm-hero {
+/* Figma frame 291:20 "safely" — pixel layout (402×874); card rows replace screenshot asset */
+#made-safe-view.safe-view.made-safe-view {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.made-safe-hero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 86px;
+  height: 287px;
+  pointer-events: none;
+}
+.made-safe-hero-rings {
+  position: relative;
+  width: 269px;
+  height: 271px;
+  margin: 0 auto;
+  transform: translateZ(0);
+}
+.made-safe-ring {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 143, 164, 0.15);
+  transform-origin: center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  animation: made-safe-ring-ripple 3.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+.made-safe-ring-outer { inset: 0; animation-delay: 0s; }
+.made-safe-ring-mid { inset: 28px; animation-delay: 0.42s; }
+.made-safe-ring-inner { inset: 56px; animation-delay: 0.84s; }
+@keyframes made-safe-ring-ripple {
+  0% { transform: scale(0.96); opacity: 0.45; }
+  28% { transform: scale(1); opacity: 0.95; }
+  100% { transform: scale(1.12); opacity: 0.22; }
+}
+.made-safe-hero-disk {
   position: absolute;
   left: 50%;
-  top: 124px;
-  width: 244px;
-  height: 244px;
-  transform: translateX(-50%);
+  top: 50%;
+  width: 206.912px;
+  height: 206.912px;
+  margin: -103.456px 0 0 -103.456px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ff5a6e 0%, #ef3d58 48%, #e42e4a 100%);
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transform-origin: center;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: made-safe-disk-pulse 2.75s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+@keyframes made-safe-disk-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .made-safe-ring,
+  .made-safe-hero-disk {
+    animation: none !important;
+  }
+}
+/* Figma node 433:19 — exported car artwork (fill on disk), object-fit matches Dev export */
+.made-safe-hero-car-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  display: block;
+}
+.made-safe-badge {
+  position: absolute;
+  left: 158px;
+  top: 200px;
+  width: 87px;
+  height: 87px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(27, 39, 78, 0.12), 0 0 0 2px rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.made-safe-badge-check {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ef3d5b;
+  margin-top: 2px;
+}
+.made-safe-title {
+  position: absolute;
+  left: 126px;
+  top: 401px;
+  width: 149px;
+  text-align: center;
+  color: #1b274e;
+  font-size: 25px;
+  line-height: normal;
+  font-weight: 700;
+}
+.made-safe-sub {
+  position: absolute;
+  left: 87px;
+  top: 433px;
+  width: 229px;
+  text-align: center;
+  color: #1b274e;
+  font-size: 18px;
+  line-height: normal;
+  font-weight: 300;
+}
+.made-safe-card {
+  position: absolute;
+  left: 25px;
+  top: 469px;
+  width: 354px;
+  height: 279px;
+  box-sizing: border-box;
+  padding: 18px 16px 16px;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25), inset 0 4px 4px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+.made-safe-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.made-safe-row--last {
+  border-bottom: none;
+}
+.made-safe-row-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fdecef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.made-safe-row-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.made-safe-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.made-safe-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  color: #6f748d;
+  line-height: 1.2;
+}
+.made-safe-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1b274e;
+  line-height: 1.2;
+}
+.made-safe-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6f748d;
+  line-height: 1.25;
+}
+#made-safe-view .made-safe-done {
+  position: absolute;
+  left: 33px;
+  top: 784px;
+  width: 334px;
+  height: 46px;
+  border-radius: 17px;
+  border: none;
+  color: #fff;
+  background: #ff3848;
+  font-size: 13.333px;
+  font-weight: 590;
+  line-height: 46px;
+  text-align: center;
+  padding: 0;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25), inset 0 4px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.cancel-confirm-view {
+  --cancel-space-xs: 12px;
+  --cancel-space-md: 24px;
+  --cancel-space-lg: 32px;
+  --cancel-space-xl: 40px;
+  /* Section gaps (icon/heading/paragraph unchanged — only space after copy + within clusters 2–3) */
+  --cancel-copy-to-count-gap: 10px;
+  --cancel-count-label-to-ring: 15px;
+  --cancel-count-to-actions-gap: 12px;
+  --cancel-actions-between: 8px;
+  background: #efefef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: var(--cancel-space-lg) 24px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.cancel-confirm-inner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  width: 100%;
+  max-width: 352px;
+  min-height: 0;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+.cancel-confirm-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--cancel-space-md);
+  flex-shrink: 0;
+}
+.cancel-confirm-zone-spacer {
+  flex: 0 0 auto;
+  width: 100%;
+  height: var(--cancel-copy-to-count-gap);
+  min-height: 0;
+}
+.cancel-confirm-copy-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--cancel-space-xs);
+  text-align: center;
+}
+.cancel-confirm-count-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: var(--cancel-count-label-to-ring);
+  flex-shrink: 0;
+  margin-top: -3px;
+}
+.cancel-confirm-hero {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  flex-shrink: 0;
+  margin: 0 auto;
   border-radius: 50%;
   display: grid;
   place-items: center;
 }
 .cancel-confirm-ring { position: absolute; border-radius: 50%; background: rgba(255, 143, 164, 0.15); }
 .cancel-confirm-ring-outer { inset: 0; }
-.cancel-confirm-ring-mid { inset: 28px; }
-.cancel-confirm-ring-inner { inset: 56px; }
+.cancel-confirm-ring-mid { inset: 23px; }
+.cancel-confirm-ring-inner { inset: 46px; }
 .cancel-confirm-alert-icon {
   position: relative;
-  width: 126px;
-  height: 108px;
-  border-radius: 28px;
-  transform: rotate(0deg);
+  width: 102px;
+  height: 88px;
+  border-radius: 22px;
   background: linear-gradient(180deg, #ff4769 0%, #ef2f5a 100%);
   clip-path: polygon(50% 0, 100% 90%, 0 90%);
-  box-shadow: 0 4px 10px rgba(0,0,0,.2), 0 0 0 4px #fff;
+  box-shadow: 0 4px 12px rgba(27, 39, 78, 0.12), 0 0 0 3px #fff;
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 74px;
+  font-size: 56px;
   line-height: 1;
   font-weight: 800;
-  padding-top: 14px;
+  padding-top: 12px;
 }
-.cancel-confirm-view h2 {
-  position: absolute;
-  top: 414px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 344px;
-  margin: 0;
-  text-align: center;
+.cancel-confirm-title {
+  max-width: 300px;
   color: #1b274e;
-  font-size: 61px;
-  line-height: .98;
+  font-size: 22px;
+  line-height: 1.3;
   font-weight: 700;
-}
-.cancel-confirm-view p {
-  position: absolute;
-  top: 543px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 338px;
+  letter-spacing: -0.02em;
   margin: 0;
-  text-align: center;
+}
+.cancel-confirm-lede {
+  max-width: 292px;
+  margin: 0;
   color: #4a5477;
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
   font-weight: 500;
 }
 .cancel-confirm-view .cancel-countdown-caption {
-  top: 659px;
-  width: 360px;
-  font-size: 10px;
-  letter-spacing: 0.8px;
+  position: static;
+  transform: none;
+  max-width: 320px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.55px;
   font-weight: 700;
   color: #6f748d;
 }
 .cancel-countdown {
-  position: absolute;
-  top: 698px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 130px;
-  height: 130px;
-  display: grid;
-  place-items: center center;
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 118px;
+  height: 118px;
+  flex-shrink: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   color: #ef4561;
   border-radius: 50%;
@@ -993,7 +1269,7 @@ body:has(#walking-view.is-active) .phone-shell {
 .cancel-countdown::after {
   content: "";
   position: absolute;
-  inset: 9px;
+  inset: 8px;
   border-radius: 50%;
   background: #efefef;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.78);
@@ -1003,15 +1279,15 @@ body:has(#walking-view.is-active) .phone-shell {
   z-index: 2;
 }
 .cancel-countdown-number {
-  font-size: 66px;
-  line-height: .95;
+  font-size: 48px;
+  line-height: 1;
   font-weight: 800;
-  margin-top: 10px;
+  margin: 0;
 }
 .cancel-countdown-label {
-  margin-top: -6px;
-  font-size: 12px;
-  letter-spacing: .6px;
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.55px;
   font-weight: 600;
   color: #666f8a;
 }
@@ -1019,11 +1295,20 @@ body:has(#walking-view.is-active) .phone-shell {
 .cancel-countdown[data-count="2"] { --ring-progress: 0.58; }
 .cancel-countdown[data-count="1"] { --ring-progress: 0.9; }
 .cancel-countdown[data-count="0"] { --ring-progress: 1; }
-.cancel-confirm-actions { position: absolute; left: 25px; right: 25px; top: 868px; display: grid; gap: 16px; }
+.cancel-confirm-actions {
+  position: static;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 352px;
+  margin-top: var(--cancel-count-to-actions-gap);
+  padding-top: 0;
+  display: grid;
+  gap: var(--cancel-actions-between);
+}
 .cancel-now-btn,
-.cancel-go-back-btn { position: static; width: 100%; height: 64px; transform: none; font-size: 16px; line-height: 1; font-weight: 700; letter-spacing: 0.2px; }
-.cancel-now-btn { border: none; color: #fff; background: linear-gradient(180deg, #ff3f65 0%, #ef2d59 100%); box-shadow: inset 0 4px 4px rgba(0,0,0,.16), 0 4px 8px rgba(0,0,0,.12); }
-.cancel-go-back-btn { background: transparent; border: 1.5px solid rgba(239, 69, 97, 0.48); color: #ef4561; box-shadow: none; }
+.cancel-go-back-btn { position: static; width: 100%; height: 60px; transform: none; font-size: 15px; line-height: 1.1; font-weight: 700; letter-spacing: 0.2px; border-radius: 17px; }
+.cancel-now-btn { border: none; color: #fff; background: linear-gradient(180deg, #ff3f65 0%, #ef2d59 100%); box-shadow: inset 0 3px 4px rgba(0,0,0,.14), 0 4px 10px rgba(239, 45, 89, 0.2); }
+.cancel-go-back-btn { background: #fff; border: 1.5px solid rgba(239, 69, 97, 0.45); color: #ef4561; box-shadow: 0 2px 8px rgba(27, 39, 78, 0.06); }
 
 @media (hover: hover) and (pointer: fine) {
   .primary-btn:hover { filter: brightness(1.04); box-shadow: 0 8px 18px rgba(233,56,84,.32), inset 0 4px 4px rgba(0,0,0,.22); transform: translateY(-1px); }
@@ -1031,11 +1316,23 @@ body:has(#walking-view.is-active) .phone-shell {
   .permission-option:hover { background: #fdebf0; color: #e74762; }
   .swipe-paddle:hover { filter: brightness(1.03); box-shadow: 0 10px 20px rgba(232,56,84,.28), inset 0 4px 4px rgba(0,0,0,.22); }
   .light-btn:hover { background: #fff8f9; color: #e83f58; box-shadow: 0 8px 20px rgba(0,0,0,.18); transform: translateY(-1px); }
+  .map-button:hover { background: #fff8f9; color: #e83f58; box-shadow: 0 8px 20px rgba(0,0,0,.18), inset 0 4px 4px rgba(0,0,0,.12); transform: translateY(-1px); }
+  .cancel-request:hover { opacity: .78; }
   .ghost-link:hover { opacity: .78; }
   .volunteer-actions button:hover { filter: brightness(1.05); box-shadow: 0 8px 16px rgba(255,56,72,.28); transform: translateY(-1px); }
+  #made-safe-view .made-safe-done:hover {
+    filter: brightness(1.04);
+    box-shadow: 0 8px 18px rgba(233, 56, 84, 0.32), inset 0 4px 4px rgba(0, 0, 0, 0.22);
+    transform: translateY(-1px);
+  }
 }
-.primary-btn:active,.secondary-btn:active,.permission-option:active,.swipe-paddle:active,.light-btn:active,.volunteer-actions button:active { transform: translateY(1px) scale(.995); }
-.primary-btn:focus-visible,.secondary-btn:focus-visible,.permission-option:focus-visible,.swipe-paddle:focus-visible,.light-btn:focus-visible,.ghost-link:focus-visible,.volunteer-actions button:focus-visible { outline: 2px solid rgba(255,255,255,.92); outline-offset: 2px; }
+.primary-btn:active,.secondary-btn:active,.permission-option:active,.swipe-paddle:active,.light-btn:active,.volunteer-actions button:active,.map-button:active,#made-safe-view .made-safe-done:active { transform: translateY(1px) scale(.995); }
+.cancel-request:active { opacity: .65; transform: translateY(1px) scale(.995); }
+.primary-btn:focus-visible,.secondary-btn:focus-visible,.permission-option:focus-visible,.swipe-paddle:focus-visible,.light-btn:focus-visible,.ghost-link:focus-visible,.volunteer-actions button:focus-visible,.map-button:focus-visible,.cancel-request:focus-visible { outline: 2px solid rgba(255,255,255,.92); outline-offset: 2px; }
+#made-safe-view .made-safe-done:focus-visible {
+  outline: 2px solid #ef3d5b;
+  outline-offset: 3px;
+}
 
 @media (max-width: 520px) {
   .phone-shell { width: min(402px, 100vw - 16px); border-radius: 40px; }
