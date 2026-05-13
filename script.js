@@ -1,5 +1,3 @@
-let timeOffsetMs = 0;
-
 const views = [
   "opening-view",
   "onboarding-view",
@@ -589,33 +587,6 @@ function syncHelpNotePreview() {
   previewWrap.classList.remove("help-note-preview--hidden", "help-note-preview--empty");
 }
 
-function formatTime(date) {
-  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
-
-function updateStatusTime() {
-  const timeEl = document.getElementById("status-time");
-  if (!timeEl) return;
-  const now = new Date(Date.now() + timeOffsetMs);
-  timeEl.textContent = formatTime(now);
-}
-
-async function syncTimeFromApi() {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  try {
-    const response = await fetch(`https://worldtimeapi.org/api/timezone/${encodeURIComponent(timezone)}`, { cache: "no-store" });
-    if (!response.ok) throw new Error("Time API request failed");
-    const data = await response.json();
-    const apiDate = new Date(data.datetime);
-    if (Number.isNaN(apiDate.getTime())) throw new Error("Invalid API time");
-    timeOffsetMs = apiDate.getTime() - Date.now();
-    updateStatusTime();
-  } catch {
-    timeOffsetMs = 0;
-    updateStatusTime();
-  }
-}
-
 function getParkingSessionStartedMs() {
   if (parkingStartMs != null) return parkingStartMs;
   try {
@@ -1074,12 +1045,16 @@ function getMapIdForView(viewId) {
 
 function focusActiveMap() {
   if (activeMapProvider !== "leaflet" || !window.L) return;
+  mapInstances.forEach((m) => {
+    try {
+      m.invalidateSize({ animate: false });
+    } catch (_) {}
+  });
   const activeMapId = getMapIdForView(activeViewId);
   if (!activeMapId) return;
   if (activeMapId === "map-walking" && walkingRouteFollow.active) return;
   const map = mapInstances.get(activeMapId);
   if (!map) return;
-  map.invalidateSize();
   if (activeMapId === "map-timer" && parkingTimerRouteFollow.active) return;
   const userPos = getEffectiveUserCoordForMap(activeMapId);
   const points = [[userPos.latitude, userPos.longitude]];
@@ -1569,10 +1544,6 @@ function initMapExperience() {
 
 initViewMap();
 setOnboardingSlide(0);
-updateStatusTime();
-syncTimeFromApi();
-setInterval(updateStatusTime, 30000);
-setInterval(syncTimeFromApi, 5 * 60 * 1000);
 initOpeningTransition();
 initOnboarding();
 initNavigation();
